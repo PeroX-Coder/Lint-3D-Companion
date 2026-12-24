@@ -33,7 +33,7 @@ test('getLintTarget keeps Lint pinned at top or resting in sleep corner', () => 
 
   const pinned = getLintTarget('pinned', cursor, viewport, false, false, null, false);
   assert.equal(pinned.x, 720);
-  assert.equal(pinned.y, 104);
+  assert.equal(pinned.y, 122);
 
   const sleeping = getLintTarget('sleep', cursor, viewport, false, false, null, false);
   assert.ok(sleeping.x > 1200, 'sleeping perch should sit near right corner');

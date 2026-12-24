@@ -52,22 +52,17 @@ export const LintCompanion: React.FC<LintCompanionProps> = ({
     new URLSearchParams(window.location.search).get('autostart') === '1';
 
   const [welcomeOpen, setWelcomeOpen] = useState(!skipIntro);
-  const [isWelcoming, setIsWelcoming] = useState(!skipIntro);
-  const [isWaving, setIsWaving] = useState(!skipIntro);
-  const [isBlinking, setIsBlinking] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [tiltDeg, setTiltDeg] = useState(0);
-  const [eyeOffset, setEyeOffset] = useState<Vector2>({ x: 0, y: 0 });
   const getInitialSpawn = (): Vector2 => {
     const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
     const h = typeof window !== 'undefined' ? window.innerHeight : 800;
     if (w >= 960) {
       return {
         x: clamp(w * 0.72, 740, w - 210),
-        y: clamp(h * 0.28, 175, 260),
+        y: clamp(h * 0.28, 178, 250),
       };
     }
-    return { x: w * 0.5, y: 132 };
+    return { x: w * 0.5, y: 138 };
   };
 
   const initialSpawnRef = useRef<Vector2>(getInitialSpawn());
@@ -86,6 +81,10 @@ export const LintCompanion: React.FC<LintCompanionProps> = ({
 
   // High-frequency refs so animation runs smoothly without React re-rendering every frame
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const lookRef = useRef<Vector2>({ x: 0, y: 0 });
+  const tiltRef = useRef<number>(0);
+  const clickTimeRef = useRef<number>(0);
+  const welcomeTimeRef = useRef<number>(skipIntro ? 0 : typeof performance !== 'undefined' ? performance.now() : 0);
   const motionRef = useRef<LintMotionState>({
     x: initialSpawnRef.current.x,
     y: initialSpawnRef.current.y,
@@ -127,10 +126,10 @@ export const LintCompanion: React.FC<LintCompanionProps> = ({
       }
       const nextAnchor: Vector2 =
         modeRef.current === 'pinned'
-          ? { x: window.innerWidth * 0.5, y: 104 }
+          ? { x: window.innerWidth * 0.5, y: 122 }
           : {
               x: clamp(motionRef.current.x, 190, Math.max(190, window.innerWidth - 190)),
-              y: clamp(motionRef.current.y, 108, Math.max(120, window.innerHeight - 468)),
+              y: clamp(motionRef.current.y, 122, Math.max(130, window.innerHeight - 486)),
             };
       lockedAnchorRef.current = nextAnchor;
       setAnchorPos(nextAnchor);
@@ -155,20 +154,6 @@ export const LintCompanion: React.FC<LintCompanionProps> = ({
     welcomeOpenRef.current = welcomeOpen;
   }, [welcomeOpen]);
 
-  // Clear welcome entrance class after bounce finishes
-  useEffect(() => {
-    if (!isWelcoming) return;
-    const timer = window.setTimeout(() => setIsWelcoming(false), 780);
-    return () => window.clearTimeout(timer);
-  }, [isWelcoming]);
-
-  // Clear waving pose after wave finishes
-  useEffect(() => {
-    if (!isWaving) return;
-    const timer = window.setTimeout(() => setIsWaving(false), 1550);
-    return () => window.clearTimeout(timer);
-  }, [isWaving]);
-
   // Replay greeting only when waveTrigger actually increments
   const lastHandledWaveRef = useRef(waveTrigger);
   useEffect(() => {
@@ -182,26 +167,8 @@ export const LintCompanion: React.FC<LintCompanionProps> = ({
     onMenuOpenChange(false);
     onChatOpenChange(false);
     setWelcomeOpen(true);
-    setIsWelcoming(true);
-    setIsWaving(true);
+    welcomeTimeRef.current = performance.now();
   }, [waveTrigger, onMenuOpenChange, onChatOpenChange, onModeChange]);
-
-  // Periodic natural blinking
-  useEffect(() => {
-    let timeoutId = 0;
-    const scheduleBlink = () => {
-      const delay = 2800 + Math.random() * 2600;
-      timeoutId = window.setTimeout(() => {
-        setIsBlinking(true);
-        window.setTimeout(() => {
-          setIsBlinking(false);
-          scheduleBlink();
-        }, 150);
-      }, delay);
-    };
-    scheduleBlink();
-    return () => window.clearTimeout(timeoutId);
-  }, []);
 
   // Track pointer position & viewport resize
   useEffect(() => {
@@ -296,20 +263,18 @@ export const LintCompanion: React.FC<LintCompanionProps> = ({
       }
       ribbonRef.current = nextRibbon;
 
-      // Throttle low-frequency React UI state sync (tilt, eye tracking, anchored popover)
+      // Update 3D procedural orientation refs directly every frame (zero React re-renders)
+      const dx = cursorRef.current.x - next.x;
+      const dy = cursorRef.current.y - next.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const lookScale = Math.min(1, dist / 240);
+      lookRef.current.x = (dx / dist) * lookScale;
+      lookRef.current.y = (dy / dist) * lookScale;
+      tiltRef.current = next.tilt;
+
+      // Throttle low-frequency React UI state sync only when anchored popovers are open
       if (now - lastUiSyncRef.current > 65) {
         lastUiSyncRef.current = now;
-        const dx = cursorRef.current.x - next.x;
-        const dy = cursorRef.current.y - next.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const lookScale = Math.min(1, dist / 220);
-
-        setEyeOffset({
-          x: (dx / dist) * 3.1 * lookScale,
-          y: (dy / dist) * 2.2 * lookScale,
-        });
-        setTiltDeg(next.tilt);
-
         if (menuOpenRef.current || chatOpenRef.current || welcomeOpenRef.current) {
           setAnchorPos({ x: next.x, y: next.y });
         }
@@ -348,6 +313,7 @@ export const LintCompanion: React.FC<LintCompanionProps> = ({
   }, []);
 
   const handleLintClick = useCallback(() => {
+    clickTimeRef.current = performance.now();
     handleBurstSparkles();
     if (welcomeOpen) {
       setWelcomeOpen(false);
@@ -366,13 +332,14 @@ export const LintCompanion: React.FC<LintCompanionProps> = ({
       onModeChange('follow');
     }
     onChatOpenChange(true);
-    setIsWaving(true);
+    clickTimeRef.current = performance.now();
     handleBurstSparkles();
   }, [mode, onModeChange, onMenuOpenChange, onChatOpenChange, handleBurstSparkles]);
 
   const handleTogglePin = useCallback(() => {
     onMenuOpenChange(false);
     onModeChange(mode === 'pinned' ? 'follow' : 'pinned');
+    clickTimeRef.current = performance.now();
     handleBurstSparkles();
   }, [mode, onMenuOpenChange, onModeChange, handleBurstSparkles]);
 
@@ -380,7 +347,7 @@ export const LintCompanion: React.FC<LintCompanionProps> = ({
     onMenuOpenChange(false);
     if (mode === 'sleep') {
       onModeChange('follow');
-      setIsWaving(true);
+      clickTimeRef.current = performance.now();
       handleBurstSparkles();
     } else {
       onChatOpenChange(false);
@@ -395,8 +362,7 @@ export const LintCompanion: React.FC<LintCompanionProps> = ({
       onModeChange('follow');
     }
     setWelcomeOpen(true);
-    setIsWelcoming(true);
-    setIsWaving(true);
+    welcomeTimeRef.current = performance.now();
     handleBurstSparkles();
   }, [mode, onMenuOpenChange, onChatOpenChange, onModeChange, handleBurstSparkles]);
 
@@ -542,15 +508,14 @@ export const LintCompanion: React.FC<LintCompanionProps> = ({
         <LintCharacter
           theme={theme}
           mode={mode}
-          isWaving={isWaving}
-          isWelcoming={isWelcoming}
-          isBlinking={isBlinking}
           isThinking={isStreaming}
           isHovered={isHovered}
-          eyeOffset={eyeOffset}
-          tiltDeg={tiltDeg}
           menuOpen={menuOpen}
           chatOpen={chatOpen}
+          lookRef={lookRef}
+          tiltRef={tiltRef}
+          clickTimeRef={clickTimeRef}
+          welcomeTimeRef={welcomeTimeRef}
           onClick={handleLintClick}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}

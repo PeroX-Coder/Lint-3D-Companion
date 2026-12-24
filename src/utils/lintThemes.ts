@@ -16,6 +16,7 @@ export const LINT_THEMES: LintTheme[] = [
     cheekColor: '#93c5fd',
     trailPalette: ['#60a5fa', '#818cf8', '#38bdf8', '#c084fc'],
     swatchHex: '#3b82f6',
+    modelTint: '#ffffff',
   },
   {
     id: 'mint',
@@ -32,6 +33,7 @@ export const LINT_THEMES: LintTheme[] = [
     cheekColor: '#6ee7b7',
     trailPalette: ['#34d399', '#2dd4bf', '#60a5fa', '#a3e635'],
     swatchHex: '#10b981',
+    modelTint: '#79f2be',
   },
   {
     id: 'coral',
@@ -48,6 +50,7 @@ export const LINT_THEMES: LintTheme[] = [
     cheekColor: '#fda4af',
     trailPalette: ['#fb7185', '#fb923c', '#facc15', '#f472b6'],
     swatchHex: '#f43f5e',
+    modelTint: '#ff967d',
   },
   {
     id: 'lavender',
@@ -64,6 +67,7 @@ export const LINT_THEMES: LintTheme[] = [
     cheekColor: '#c4b5fd',
     trailPalette: ['#a78bfa', '#c084fc', '#60a5fa', '#f472b6'],
     swatchHex: '#8b5cf6',
+    modelTint: '#b89cff',
   },
   {
     id: 'slate',
@@ -80,6 +84,7 @@ export const LINT_THEMES: LintTheme[] = [
     cheekColor: '#f59e0b',
     trailPalette: ['#fbbf24', '#fb923c', '#94a3b8', '#facc15'],
     swatchHex: '#334155',
+    modelTint: '#64748b',
   },
 ];
 

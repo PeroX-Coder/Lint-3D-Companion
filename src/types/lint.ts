@@ -17,6 +17,7 @@ export interface LintTheme {
   cheekColor: string;
   trailPalette: string[];
   swatchHex: string;
+  modelTint: string;
 }
 
 export interface ChatMessage {

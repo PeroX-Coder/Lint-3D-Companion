@@ -6,7 +6,7 @@ import {
   Vector2,
 } from '../types/lint';
 
-export const LINT_SIZE = 78;
+export const LINT_SIZE = 118;
 export const LINT_HALF = LINT_SIZE / 2;
 
 export function clamp(value: number, min: number, max: number): number {
@@ -26,34 +26,34 @@ export function getLintTarget(
   lockedAnchor: Vector2 | null,
   welcomeActive: boolean
 ): Vector2 {
-  const marginX = Math.max(LINT_HALF + 18, 56);
-  const marginTop = 104;
-  const marginBottom = Math.max(LINT_HALF + 28, 68);
+  const marginX = Math.max(LINT_HALF + 16, 72);
+  const marginTop = 122;
+  const marginBottom = Math.max(LINT_HALF + 20, 80);
 
   if (welcomeActive && mode === 'follow' && !chatOpen && !menuOpen) {
     if (viewport.width >= 960) {
       return {
         x: clamp(viewport.width * 0.72, 740, viewport.width - 210),
-        y: clamp(viewport.height * 0.28, 175, 260),
+        y: clamp(viewport.height * 0.28, 178, 250),
       };
     }
     return {
       x: clamp(viewport.width * 0.5, marginX, viewport.width - marginX),
-      y: clamp(132, 112, 160),
+      y: clamp(138, 122, 160),
     };
   }
 
   if (mode === 'sleep') {
     return {
-      x: clamp(viewport.width - 78, marginX, viewport.width - marginX),
-      y: clamp(viewport.height - 76, marginTop, viewport.height - 56),
+      x: clamp(viewport.width - 88, marginX, viewport.width - marginX),
+      y: clamp(viewport.height - 86, marginTop, viewport.height - 76),
     };
   }
 
   if (mode === 'pinned') {
     return {
       x: clamp(viewport.width * 0.5, marginX, viewport.width - marginX),
-      y: clamp(104, 84, Math.max(104, viewport.height - marginBottom)),
+      y: clamp(122, 118, Math.max(122, viewport.height - marginBottom)),
     };
   }
 
