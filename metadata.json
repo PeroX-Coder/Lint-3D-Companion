@@ -1,0 +1,6 @@
+{
+  "name": "Lint",
+  "description": "A small interactive robot companion that glides with your cursor, responds to clicks, and chats with smooth streaming replies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
