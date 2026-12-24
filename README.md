@@ -83,9 +83,13 @@ New improvements, interactions, animations, and capabilities may be introduced o
 
 ## 👨‍💻 Creator
 
-Built with curiosity, experimentation, and a passion for AI and creative development.
+PeroX-Coder
 
-**Behind curiosity, everything runs.**
+AI & Full-Stack Developer
+
+Learning & Building.
+
+GitHub: @PeroX-Coder
 
 ---
 
